@@ -54,6 +54,7 @@ ol.todo li{display:grid;grid-template-columns:34px 26px minmax(0,1fr);gap:4px 8p
 ol.todo li:first-child{border-top:0}
 ol.todo li::before{counter-increment:t;content:counter(t);font-weight:700;color:var(--acc);font-size:15px;text-align:right;padding-top:1px}
 input[type=checkbox]{width:20px;height:20px;margin:3px 0 0;accent-color:var(--acc);cursor:pointer}
+details.fold>summary{padding:0}details.fold>summary h2{margin:0}details.fold>summary::before{margin-top:2px}
 details.st{border-top:1px solid var(--line)}
 details.st:first-of-type{border-top:0}
 details summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:12px 2px}
@@ -107,11 +108,12 @@ a{color:var(--acc)}
 </section>
 <section id="now"><h2>지금 하는 일 <span class="n" id="c_now"></span></h2><ul class="l" id="l_now"></ul></section>
 <section><h2>다음 할 일 <span class="n" id="c_next"></span></h2><ul class="l" id="l_next"></ul></section>
-<section id="ai"><h2>클로드 몫 <span class="n" id="c_claude"></span></h2><ul class="l" id="l_claude"></ul></section>
-<section><h2>아스트라 몫 <span class="n" id="c_astra"></span></h2><ul class="l" id="l_astra"></ul></section>
+<section id="ai"><details class="fold"><summary><h2>클로드 몫 <span class="n" id="c_claude"></span></h2></summary><ul class="l" id="l_claude"></ul></details></section>
+<section><details class="fold"><summary><h2>아스트라 몫 <span class="n" id="c_astra"></span></h2></summary><ul class="l" id="l_astra"></ul></details></section>
 <section class="wide" id="ask"><h2>사람 답 필요 <span class="n" id="c_ask"></span></h2><div id="l_ask"></div></section>
 <section class="wide" id="todo"><h2>사람이 할 일 — 순서대로 <span class="n" id="c_todo"></span></h2><ol class="todo" id="l_todo"></ol></section>
-<section class="wide" id="pics"><h2>진행 그림 <span class="n" id="c_pics"></span></h2><div class="grid" id="l_pics"></div><div class="row"><button class="ghost" id="more" hidden>더 보기</button></div></section>
+<section class="wide" id="pics"><h2>진행 그림 — 클로드 <span class="n" id="c_pics"></span></h2><div class="grid" id="l_pics"></div><div class="row"><button class="ghost" id="more" hidden>더 보기</button></div></section>
+<section class="wide" id="pics_a"><h2>진행 그림 — 아스트라 <span class="n" id="c_pics_a"></span></h2><div class="grid" id="l_pics_a"></div><div class="row"><button class="ghost" id="more_a" hidden>더 보기</button></div></section>
 <section class="wide" id="game"><h2>게임 만들기 — 사람만 할 수 있는 일 <span class="n" id="c_game"></span></h2>
 <div class="note2" style="margin:-6px 0 8px">단계를 눌러 펴고, 일을 눌러 자세히. 끝난 일은 오른쪽 칸 체크.</div><div id="l_game"></div></section>
 </main>
@@ -177,11 +179,15 @@ function drawGame(){if(!game)return;const G=answers.game_done||{},open=new Set([
 let pics=[],picShow=12,picKey='';const blobs={};
 async function picURL(f){if(blobs[f])return blobs[f];const r=await fetch(cp(f,PICS)+'?ref=main',{headers:Object.assign(hdr(),{Accept:'application/vnd.github.raw'})});if(!r.ok)throw new Error(r.status);return blobs[f]=URL.createObjectURL(await r.blob())}
 const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const im=e.target;try{im.style.backgroundImage='url("'+await picURL(im.dataset.f)+'")'}catch(x){im.textContent='못 읽음'}}),{rootMargin:'300px'});
-function drawPics(){const k=pics.length+':'+picShow+':'+(pics[0]?.f||'');if(k===picKey)return;picKey=k;$('c_pics').textContent=pics.length+'장';
- $('l_pics').innerHTML=pics.length?pics.slice(0,picShow).map((p,i)=>'<button class="pic" data-pic="'+i+'"><div class="im" data-f="'+esc(p.f)+'"></div><div class="cap">'+esc(p.d||'(설명 없음)')+'<span class="meta">'+esc(p.at)+(p.by?' · '+esc(p.by):'')+'</span></div></button>').join(''):'<div class="empty">아직 없음 — 텔레그램으로 그림을 보내면 여기도 올라옵니다</div>';
- document.querySelectorAll('#l_pics .im').forEach(e=>io.observe(e));$('more').hidden=pics.length<=picShow}
+const isA=p=>/astra|아스트라|한울/i.test(p.by||'');let picShowA=12;
+function picCard(p){const i=pics.indexOf(p);return '<button class="pic" data-pic="'+i+'"><div class="im" data-f="'+esc(p.f)+'"></div><div class="cap">'+esc(p.d||'(설명 없음)')+'<span class="meta">'+esc(p.at)+(p.by?' · '+esc(p.by):'')+'</span></div></button>'}
+function drawPics(){const k=pics.length+':'+picShow+':'+picShowA+':'+(pics[0]?.f||'');if(k===picKey)return;picKey=k;
+ const C=pics.filter(p=>!isA(p)),A=pics.filter(isA);$('c_pics').textContent=C.length+'장';$('c_pics_a').textContent=A.length+'장';
+ $('l_pics').innerHTML=C.length?C.slice(0,picShow).map(picCard).join(''):'<div class="empty">아직 없음</div>';
+ $('l_pics_a').innerHTML=A.length?A.slice(0,picShowA).map(picCard).join(''):'<div class="empty">아직 없음 — 아스트라는 board_update.py pic 그림 "설명" --by "한울/Astra"</div>';
+ document.querySelectorAll('#l_pics .im,#l_pics_a .im').forEach(e=>io.observe(e));$('more').hidden=C.length<=picShow;$('more_a').hidden=A.length<=picShowA}
 async function loadPics(){try{const f=await getFile('pics.json',PICS);pics=f.text?JSON.parse(f.text).pics||[]:[];drawPics()}catch(e){$('c_pics').textContent='못 읽음('+e.message+')'}}
-$('more').onclick=()=>{picShow+=12;drawPics()};
+$('more').onclick=()=>{picShow+=12;drawPics()};$('more_a').onclick=()=>{picShowA+=12;drawPics()};
 $('lb').onclick=()=>$('lb').classList.remove('show');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('show')});
 function drawAll(){if(!board)return;$('upd').textContent='갱신 '+(board.updated||'?')+' · '+(board.updated_by||'');
