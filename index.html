@@ -99,6 +99,12 @@ section[id]{scroll-margin-top:100px}
 #lb.show{display:flex}
 #lb img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;border-radius:6px}
 #lb div{color:#eee;font-size:15px;max-width:900px;text-align:center}
+#lb button{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:72px;font-size:28px;background:rgba(255,255,255,.14);color:#fff;padding:0}#lbp{left:12px}#lbn{right:12px}
+body.gal header nav,body.gal main,body.gal footer,body.gal .pc{display:none!important}#gal{display:none}body.gal #gal{display:block;max-width:1800px;margin:auto;padding:16px 24px 60px}body.gal .bar{max-width:1800px;padding:12px 24px}
+.gb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.gb input{width:220px;padding:7px 12px;margin-left:auto}.gb button{background:transparent;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:6px 14px;min-height:36px}.gb button.on{background:var(--acc);color:var(--card);border-color:transparent}.gb i{width:1px;height:22px;background:var(--line);margin:0 4px}
+#gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 14px}#gg .pic{border:0;background:none;border-radius:0;overflow:visible}#gg{align-items:start}#gg .im{aspect-ratio:1;border-radius:10px;background-color:var(--card);background-size:cover;background-position:top;border:1px solid var(--line);transition:transform .15s,box-shadow .15s}#gg .pic:hover .im,#gg .pic:focus-visible .im{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.28)}#gg .cap{padding:8px 2px}#gg .cap>div{-webkit-line-clamp:2;font-size:13.5px}
+.pg{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:22px;flex-wrap:wrap}.pg button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:6px 13px;min-height:38px}.pg button.on{background:var(--acc);color:var(--card)}
+@media(max-width:720px){body.gal #gal{padding:12px 12px 50px}#gg{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px 8px}.gb input{width:100%;margin:0}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
 footer{max-width:1080px;margin:auto;padding:0 20px 40px;font-size:13px;color:var(--sub)}
@@ -108,6 +114,7 @@ a{color:var(--acc)}
 <header><div class="bar"><h1>EVERBORN 상황판<small id="upd">불러오는 중…</small></h1>
 <div class="pc" id="pc" title=""><span class="dot" id="dot"></span><span id="pctxt">병석 PC 확인 중</span></div><div class="pc" id="pc2" title=""><span class="dot" id="dot2"></span><span id="pctxt2">한울 PC 확인 중</span></div></div>
 <nav><a href="#now">현재</a><a href="#next">다음 할 일</a><a href="#pics">진행 사진</a><a href="#rules">작업 분배 규칙</a><a href="#todo">사람이 할 일</a><a href="#" id="me">나: ?</a></nav></header>
+<div id="gal"><div class="gb" id="gb"></div><div id="gg"></div><div class="pg" id="gp"></div></div>
 <main id="main">
 <section class="setup" id="setup" hidden>
 <h2>처음 한 번 — 깃허브 열쇠 넣기</h2>
@@ -121,7 +128,7 @@ a{color:var(--acc)}
 </section>
 <section class="wide" id="now"><h2>현재</h2><div class="two"><div class="b"><h3>병석 PC <span class="n" id="c_now_b"></span></h3><div id="l_now_b"></div></div><div class="h"><h3>한울 PC <span class="n" id="c_now_h"></span></h3><div id="l_now_h"></div></div></div></section>
 <section class="wide" id="next"><h2>다음 할 일</h2><div class="two"><div class="b"><h3>병석 PC <span class="n" id="c_next_b"></span></h3><div id="l_next_b"></div></div><div class="h"><h3>한울 PC <span class="n" id="c_next_h"></span></h3><div id="l_next_h"></div></div></div></section>
-<section class="wide" id="pics"><h2>진행 사진</h2><div class="two"><div class="b"><h3>병석 PC <span class="n" id="c_pics_b"></span></h3><div class="grid" id="l_pics_b"></div><div class="row"><button class="ghost" id="more_b" hidden>더 보기</button></div></div><div class="h"><h3>한울 PC <span class="n" id="c_pics_h"></span></h3><div class="grid" id="l_pics_h"></div><div class="row"><button class="ghost" id="more_h" hidden>더 보기</button></div></div></div></section>
+<section class="wide" id="pics"><h2>진행 사진</h2><div class="two"><div class="b"><h3>병석 PC <span class="n" id="c_pics_b"></span></h3><div class="grid" id="l_pics_b"></div><div class="row"><button class="ghost" id="more_b" hidden>전체 사진 새 창으로 보기</button></div></div><div class="h"><h3>한울 PC <span class="n" id="c_pics_h"></span></h3><div class="grid" id="l_pics_h"></div><div class="row"><button class="ghost" id="more_h" hidden>전체 사진 새 창으로 보기</button></div></div></div></section>
 <section class="wide" id="rules"><h2>작업 분배 규칙</h2><div class="two"><div class="b"><h3>병석 PC <span class="n" id="c_rules_b"></span></h3><div id="l_rules_b"></div></div><div class="h"><h3>한울 PC <span class="n" id="c_rules_h"></span></h3><div id="l_rules_h"></div></div></div></section>
 <section class="wide" id="todo"><h2>사람이 할 일</h2>
 <h4>답할 것 <span class="n" id="c_ask"></span></h4><div id="l_ask"></div>
@@ -130,7 +137,7 @@ a{color:var(--acc)}
 <details class="st" data-k="_old"><summary><span>지난 기록</span><span class="meta" id="c_old"></span></summary><ul class="l" id="l_old"></ul></details></section>
 </main>
 <footer>클로드·아스트라는 <code>python tools/board_update.py</code> 로 고치고, 사람 답·체크는 저장소 <code>상황판/answers.json</code> 에 저장됩니다. 1분마다 새로 읽음. 초록 점 = 그 PC 가 3분 안에 신호를 보냄.</footer>
-<div id="toast"></div><div id="lb" role="dialog" aria-label="그림 크게"><img id="lbimg" alt=""><div id="lbcap"></div></div>
+<div id="toast"></div><div id="lb" role="dialog" aria-label="그림 크게"><img id="lbimg" alt=""><button id="lbp" aria-label="앞 사진">‹</button><button id="lbn" aria-label="다음 사진">›</button><div id="lbcap"></div></div>
 <script>
 {
 const PICS='lbs1109/everborn-board-pics',REPO='lbs1109/everborn-life-game',GIST='aa10a9f54a68e9071c4f76456001ad72',API='https://api.github.com';
@@ -199,14 +206,28 @@ let pics=[],picKey='';const picShow={b:6,h:6};const blobs={};
 async function picURL(f){if(blobs[f])return blobs[f];const r=await fetch(cp(f,PICS)+'?ref=main',{headers:Object.assign(hdr(),{Accept:'application/vnd.github.raw'})});if(!r.ok)throw new Error(r.status);return blobs[f]=URL.createObjectURL(await r.blob())}
 const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const im=e.target;try{im.style.backgroundImage='url("'+await picURL(im.dataset.f)+'")'}catch(x){im.textContent='못 읽음'}}),{rootMargin:'300px'});
 function picCard(p){const i=pics.indexOf(p);return '<button class="pic" data-pic="'+i+'"><div class="im" data-f="'+esc(p.f)+'"></div><div class="cap"><div>'+esc(p.d||'(설명 없음)')+'</div><span class="meta">'+esc(p.at)+' · '+aiOf(p)+'</span></div></button>'}
-function drawPics(){const k=pics.length+':'+picShow.b+':'+picShow.h+':'+(pics[0]?.f||'');if(k===picKey)return;picKey=k;
+function drawPics(){if(GAL){const k=pics.length+':'+(pics[0]?.f||'');if(k!==picKey){picKey=k;drawGal()}return}const k=pics.length+':'+picShow.b+':'+picShow.h+':'+(pics[0]?.f||'');if(k===picKey)return;picKey=k;
  for(const s of['b','h']){const L=pics.filter(p=>pcOf(p)===s);$('c_pics_'+s).textContent=L.length?L.length+'장 · 마지막 '+L[0].at.slice(5):'0장';
   $('l_pics_'+s).innerHTML=L.length?L.slice(0,picShow[s]).map(picCard).join(''):'<div class="empty">아직 없음</div>';$('more_'+s).hidden=L.length<=picShow[s];$('l_pics_'+s).querySelectorAll('.im').forEach(e=>io.observe(e))}}
 async function loadPics(){try{const f=await getFile('pics.json',PICS);pics=f.text?JSON.parse(f.text).pics||[]:[];drawPics()}catch(e){$('c_pics_b').textContent=$('c_pics_h').textContent='못 읽음('+e.message+')'}}
-for(const s of['b','h'])$('more_'+s).onclick=()=>{picShow[s]+=6;drawPics()};
+for(const s of['b','h'])$('more_'+s).onclick=()=>window.open(location.pathname+'?pics='+s,'_blank');
+const GQ=new URLSearchParams(location.search).get('pics'),GAL=GQ!==null,g={pc:GQ==='b'||GQ==='h'?GQ:'',ai:'',who:'',q:'',pg:0},PER=()=>innerWidth<=720?30:48;
+if(GAL&&!tok)location.replace(location.pathname);
+if(GAL){document.body.classList.add('gal');document.title='EVERBORN 진행 사진';
+ $('gb').innerHTML=[['pc',[['','전체'],['b','병석 PC'],['h','한울 PC']]],['ai',[['','둘 다'],['클로드','클로드'],['아스트라','아스트라']]],['who',[['','모두'],['로완','로완'],['에반','에반'],['엘린','엘린'],['마을','마을'],['집','집']]]].map(([k,v])=>v.map(([x,t])=>'<button data-g="'+k+'" data-v="'+x+'">'+t+'</button>').join('')).join('<i></i>')+'<input type="text" id="gq" placeholder="설명에서 찾기" aria-label="사진 찾기">';
+ $('gb').onclick=e=>{const b=e.target.closest('button');if(!b)return;g[b.dataset.g]=b.dataset.v;g.pg=0;drawGal()};$('gq').oninput=e=>{g.q=e.target.value.trim();g.pg=0;drawGal()};
+ $('gp').onclick=e=>{const b=e.target.closest('button');if(!b)return;g.pg=+b.dataset.p;drawGal();scrollTo(0,0)}}
+function galList(){return pics.filter(p=>(!g.pc||pcOf(p)===g.pc)&&(!g.ai||aiOf(p)===g.ai)&&(!g.who||(p.d||'').includes(g.who))&&(!g.q||(p.d||'').includes(g.q)))}
+function drawGal(){const L=galList(),n=PER(),N=Math.max(1,Math.ceil(L.length/n));g.pg=Math.min(g.pg,N-1);
+ $('gb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',g[b.dataset.g]===b.dataset.v));$('upd').textContent='진행 사진 '+L.length+'장';
+ $('gg').innerHTML=L.slice(g.pg*n,g.pg*n+n).map(picCard).join('')||'<div class="empty">맞는 사진이 없음</div>';$('gg').querySelectorAll('.im').forEach(e=>io.observe(e));
+ $('gp').innerHTML=N<2?'':Array.from({length:N},(_,i)=>'<button data-p="'+i+'" class="'+(i===g.pg?'on':'')+'">'+(i+1)+'</button>').join('')}
+let cur=null;async function show(p){cur=p;$('lbimg').src='';$('lbcap').textContent=(p.d||'')+' · '+p.at;$('lb').classList.add('show');try{const u=await picURL(p.f);if(cur===p)$('lbimg').src=u}catch(x){$('lbcap').textContent='그림 못 읽음'}}
+function step(d){const L=GAL?galList():pics.filter(p=>pcOf(p)===pcOf(cur)),j=L.findIndex(p=>p.f===cur.f);if(j>=0&&L[j+d])show(L[j+d])}
+$('lbp').onclick=e=>{e.stopPropagation();step(-1)};$('lbn').onclick=e=>{e.stopPropagation();step(1)};
 $('lb').onclick=()=>$('lb').classList.remove('show');
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('show')});
-function drawAll(){if(!board)return;$('upd').textContent='갱신 '+(board.updated||'?')+' · '+(board.updated_by||'');
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('show'))return;if(e.key==='Escape')$('lb').classList.remove('show');if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+function drawAll(){if(!board||GAL)return;$('upd').textContent='갱신 '+(board.updated||'?')+' · '+(board.updated_by||'');
  slots('now');slots('next');drawRules();drawOld();drawAsk();drawTodo();drawGame()}
 async function load(){if(!tok){$('setup').hidden=false;$('upd').textContent='열쇠 필요';return}
  try{const [b,a]=await Promise.all([getFile('상황판/board.json'),getFile('상황판/answers.json')]);board=JSON.parse(b.text);if(a.text)answers=JSON.parse(a.text);
@@ -218,7 +239,7 @@ $('savetok').onclick=()=>{const v=$('tok').value.trim();const n=document.querySe
  if(v){tok=v}me=n;try{if(v)localStorage.setItem('eb_tok',v);localStorage.setItem('eb_me',n)}catch(e){}$('tok').value='';$('me').textContent='나: '+me;toast('저장함');load();loadHB()};
 document.addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('ta_'))drafts[t.id.slice(3)]=t.value});
 document.addEventListener('click',async e=>{const t=e.target;
- const pb=t.closest&&t.closest('.pic');if(pb){const p=pics[+pb.dataset.pic];$('lbimg').src='';$('lbcap').textContent=(p.d||'')+' · '+p.at;$('lb').classList.add('show');try{$('lbimg').src=await picURL(p.f)}catch(x){$('lbcap').textContent='그림 못 읽음'}return}
+ const pb=t.closest&&t.closest('.pic');if(pb){const p=pics[+pb.dataset.pic];show(p);return}
  if(t.dataset.edit){drafts[t.dataset.edit]=answers.answers[t.dataset.edit]?.text||'';drawAsk();$('ta_'+t.dataset.edit)?.focus();return}
  if(t.dataset.cancel){delete drafts[t.dataset.cancel];t.blur();drawAsk();return}
  if(t.dataset.save){const id=t.dataset.save,v=($('ta_'+id)?.value||'').trim();if(!v){toast('답이 비었어요');return}
