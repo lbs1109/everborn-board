@@ -139,6 +139,11 @@ a{color:var(--acc)}
 <details class="st" data-k="_story" open><summary><span>세계관·스토리 진행 줄 (출시 전)</span><span class="meta" id="c_story"></span></summary>
 <div class="note2" style="margin:0 0 8px">출시 = 챕터 1(태초의 인간과 대화·선택까지). "사용자 글"은 여기서 바로 고쳐 저장, "Claude 의견"은 클로드가 적는 칸. 챕터는 아래 단추로 더할 수 있어요.</div>
 <div id="l_story"></div>
+<h3 style="margin:18px 0 6px;font-size:17px">스토리 구멍 Q&amp;A</h3>
+<div class="note2" style="margin:0 0 8px">이상한 곳·구멍을 질문으로 올리면 클로드가 답을 단다.</div>
+<div id="l_qa"></div>
+<textarea id="st_newq" placeholder="질문 적기 (예: ○○가 왜 △△하지?)"></textarea>
+<div class="row"><button data-stq="1">질문 올리기</button></div>
 <div class="row" style="margin-top:10px"><button class="ghost" data-stadd="1">챕터·칸 더하기</button></div>
 </details></section>
 </main>
@@ -270,15 +275,20 @@ function drawStory(){const el=$('l_story');if(!el)return;if(!story){el.innerHTML
   +'<div class="row"><button data-stsave="'+esc(s.id)+'">저장</button></div>'
   +'<div class="meta" style="margin-top:10px">Claude 의견'+(s.claude_at?' · '+esc(s.claude_at):'')+'</div>'
   +'<div style="white-space:pre-wrap;font-size:15px;margin-top:4px;padding:10px 12px;border-left:3px solid #8a6df0;background:rgba(138,109,240,.08);border-radius:8px">'+(s.claude?esc(s.claude):'<span class="meta">아직 없음</span>')+'</div></div>'}).join('')}
-async function loadStory(){try{const f=await getFile('상황판/story.json');if(f.text){story=JSON.parse(f.text);drawStory()}}catch(e){}}
+function drawQA(){const el=$('l_qa');if(!el||!story)return;const Q=story.qa||[];
+ el.innerHTML=Q.length?Q.map((x,i)=>'<div style="'+stBox+'"><div style="font-weight:600">Q'+(i+1)+'. '+esc(x.q)+'</div><div class="meta">'+esc(x.q_by||'')+' '+esc(x.q_at||'')+'</div>'
+  +'<div style="white-space:pre-wrap;font-size:15px;margin-top:8px;padding:10px 12px;border-left:3px solid #8a6df0;background:rgba(138,109,240,.08);border-radius:8px"><b>A. (Claude)</b> '+(x.a?esc(x.a):'<span class="meta">답 기다리는 중</span>')+'</div>'+(x.a_at?'<div class="meta">'+esc(x.a_at)+'</div>':'')+'</div>').join(''):'<div class="empty">아직 질문 없음</div>'}
+async function loadStory(){try{const f=await getFile('상황판/story.json');if(f.text){story=JSON.parse(f.text);drawStory();drawQA()}}catch(e){}}
 async function changeStory(fn,msg){for(let i=0;i<4;i++){const f=await getFile('상황판/story.json');const d=f.text?JSON.parse(f.text):{sections:[]};fn(d);d.updated=stamp();
  const body={message:msg,content:b64e(JSON.stringify(d,null,1)+'\n'),branch:'main'};if(f.sha)body.sha=f.sha;
  const r=await fetch(cp('상황판/story.json'),{method:'PUT',headers:Object.assign(hdr(),{'Content-Type':'application/json'}),body:JSON.stringify(body)});
- if(r.ok){story=d;return true}if(r.status!==409&&r.status!==422)throw new Error('저장 실패 '+r.status)}throw new Error('저장 충돌')}
+ if(r.ok){story=d;drawQA();return true}if(r.status!==409&&r.status!==422)throw new Error('저장 실패 '+r.status)}throw new Error('저장 충돌')}
 document.addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('st_'))stDraft[t.id.slice(3)]=t.value});
 document.addEventListener('click',async e=>{const t=e.target;
  if(t.dataset.stsave){const id=t.dataset.stsave,v=($('st_'+id)?.value||'');if(!me){toast('먼저 이름을 골라 주세요');$('setup').hidden=false;return}
   t.disabled=true;t.textContent='저장 중…';try{await changeStory(d=>{const s=d.sections.find(x=>x.id===id);if(s){s.user=v;s.user_by=me;s.user_at=stamp()}},'[상황판] '+me+' 스토리 '+id);delete stDraft[id];drawStory();toast('저장함')}catch(err){toast(err.message);t.disabled=false;t.textContent='저장'}return}
+ if(t.dataset.stq){const v=($('st_newq')?.value||'').trim();if(!v){toast('질문이 비었어요');return}if(!me){toast('먼저 이름을 골라 주세요');$('setup').hidden=false;return}
+  t.disabled=true;try{await changeStory(d=>{d.qa??=[];d.qa.push({id:'q'+Date.now(),q:v,q_by:me,q_at:stamp(),a:'',a_at:''})},'[상황판] '+me+' 스토리 질문');$('st_newq').value='';drawQA();toast('질문 올림')}catch(err){toast(err.message)}t.disabled=false;return}
  if(t.dataset.stadd){const title=prompt('새 칸 이름 (예: 챕터 5, 인물 정리)');if(!title)return;if(!me){toast('먼저 이름을 골라 주세요');return}
   try{await changeStory(d=>{d.sections.push({id:'s'+Date.now(),title,user:'',user_by:'',user_at:'',claude:'',claude_at:''})},'[상황판] '+me+' 스토리 칸 더함');drawStory();toast('더함')}catch(err){toast(err.message)}}});
 loadStory();setInterval(()=>{if(!document.hidden&&!Object.keys(stDraft).length)loadStory()},60000);
