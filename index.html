@@ -135,7 +135,7 @@ a{color:var(--acc)}
 <h4>할 것 <span class="n" id="c_todo"></span></h4><ol class="todo" id="l_todo"></ol>
 <details class="st" data-k="_game"><summary><span>게임 만들기에서 사람만 할 수 있는 일</span><span class="meta" id="c_game"></span></summary><div class="note2" style="margin:0 0 8px">단계를 눌러 펴고, 일을 눌러 자세히. 끝난 일은 오른쪽 칸 체크.</div><div id="l_game"></div></details>
 <details class="st" data-k="_old"><summary><span>지난 기록</span><span class="meta" id="c_old"></span></summary><ul class="l" id="l_old"></ul></details></section>
-<section class="st-story" id="story" style="margin-top:22px">
+<section class="wide st-story" id="story" style="margin-top:22px">
 <details class="st" data-k="_story" open><summary><span>세계관·스토리 진행 줄 (출시 전)</span><span class="meta" id="c_story"></span></summary>
 <div class="note2" style="margin:0 0 8px">출시 = 챕터 1(태초의 인간과 대화·선택까지). "사용자 글"은 여기서 바로 고쳐 저장, "Claude 의견"은 클로드가 적는 칸. 챕터는 아래 단추로 더할 수 있어요.</div>
 <div id="l_story"></div>
@@ -271,7 +271,7 @@ function drawStory(){const el=$('l_story');if(!el)return;if(!story){el.innerHTML
  el.innerHTML=(story.sections||[]).map(s=>{const d=stDraft[s.id];
   return '<div style="'+stBox+'"><h3 style="margin:0 0 6px;font-size:17px">'+esc(s.title)+'</h3>'
   +'<div class="meta">사용자 글'+(s.user_at?' · '+esc(s.user_by||'')+' '+esc(s.user_at):'')+'</div>'
-  +'<textarea id="st_'+esc(s.id)+'" style="min-height:'+(s.user?160:70)+'px" placeholder="여기에 적기">'+esc(d!==undefined?d:(s.user||''))+'</textarea>'
+  +'<textarea id="st_'+esc(s.id)+'" style="min-height:'+(s.user?320:140)+'px;font-size:16px;line-height:1.6" placeholder="여기에 적기">'+esc(d!==undefined?d:(s.user||''))+'</textarea>'
   +'<div class="row"><button data-stsave="'+esc(s.id)+'">저장</button></div>'
   +'<div class="meta" style="margin-top:10px">Claude 의견'+(s.claude_at?' · '+esc(s.claude_at):'')+'</div>'
   +'<div style="white-space:pre-wrap;font-size:15px;margin-top:4px;padding:10px 12px;border-left:3px solid #8a6df0;background:rgba(138,109,240,.08);border-radius:8px">'+(s.claude?esc(s.claude):'<span class="meta">아직 없음</span>')+'</div></div>'}).join('')}
