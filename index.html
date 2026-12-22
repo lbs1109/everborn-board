@@ -238,8 +238,9 @@ function step(d){const L=GAL?galList():pics.filter(p=>pcOf(p)===pcOf(cur)),j=L.f
 $('lbp').onclick=e=>{e.stopPropagation();step(-1)};$('lbn').onclick=e=>{e.stopPropagation();step(1)};
 $('lb').onclick=()=>$('lb').classList.remove('show');
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('show'))return;if(e.key==='Escape')$('lb').classList.remove('show');if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+function drawMsg(){for(const[p,n]of[['b','병석'],['h','한울']]){const a=(board.messages||[]).filter(m=>m.from===n);if(a.length)$('l_now_'+p).insertAdjacentHTML('afterbegin',a.map(m=>'<div class="x" style="font-size:17px;line-height:1.6;margin-bottom:12px"><b>'+esc(n)+' :</b> '+esc(m.text)+'<div class="meta">'+esc(m.at||'')+'</div></div>').join(''))}}
 function drawAll(){if(!board||GAL)return;$('upd').textContent='갱신 '+(board.updated||'?')+' · '+(board.updated_by||'');
- slots('now');slots('next');drawRules();drawOld();drawAsk();drawTodo();drawGame()}
+ slots('now');drawMsg();slots('next');drawRules();drawOld();drawAsk();drawTodo();drawGame()}
 async function load(){if(!tok){$('setup').hidden=false;$('upd').textContent='열쇠 필요';return}
  try{const [b,a]=await Promise.all([getFile('상황판/board.json'),getFile('상황판/answers.json')]);board=JSON.parse(b.text);if(a.text)answers=JSON.parse(a.text);
   const g=await getFile('상황판/game_human.json');if(g.sha!==gameSha&&g.text){game=JSON.parse(g.text);gameSha=g.sha}
