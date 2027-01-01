@@ -116,6 +116,7 @@ body.sty #stv{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;ma
 #sr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px 32px;outline:0}#sr h2.top{font-size:23px;margin:0 0 4px;display:block}
 .pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;margin-top:18px;align-items:start}.pair h3{font-size:15px;margin:0 0 8px}.pair textarea{margin:0;min-height:max(420px,62vh);line-height:1.7}
 .say{white-space:pre-wrap;line-height:1.7}.qas{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px;margin-top:16px;align-items:start}.qas .q{margin:0}
+.rh{font-size:19px;font-weight:700;line-height:1.5;margin:0 0 6px}.rs{color:var(--sub);margin:0 0 16px;max-width:80ch}.gt{margin:0 0 14px}.gm{position:relative;height:20px;font-size:12.5px;color:var(--sub);margin-left:250px}.gm span{position:absolute}.gr{display:grid;grid-template-columns:240px 1fr;gap:10px;align-items:center;padding:3px 0;font-size:14px}.gl span{color:var(--sub);font-size:12.5px}.gk{position:relative;height:16px;background:var(--bg);border-radius:4px}.gk i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--acc)}.gk i.a{background:var(--on)}.gk i.b{background:var(--warn)}.gk u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}#road .md{margin:4px 0 14px}@media(max-width:720px){.gm{margin-left:0}.gr{grid-template-columns:1fr;gap:2px}#road .md th,#road .md td{padding:7px 6px}#road .md table{font-size:14px}}
 .md{margin-top:18px;line-height:1.75}.md>p,.md>ul,.md>ol,.md>blockquote,.md>h2,.md>h3,.md>h4,.md>h5{max-width:86ch}.md h2{font-size:20px;display:block;margin:30px 0 8px}.md h3{font-size:18px;margin:26px 0 8px}.md h4,.md h5{font-size:16px;margin:20px 0 6px;display:block}.md p{margin:0 0 12px}.md ul,.md ol{margin:0 0 14px;padding-left:22px}.md li{margin:4px 0}
 .md blockquote{margin:0 0 14px;padding:10px 14px;background:var(--accbg);border-radius:8px}.md code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:.92em}.md hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 .tw{overflow-x:auto;margin:0 0 18px}.md table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55}.md th,.md td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;min-width:64px}.md th{color:var(--sub);font-weight:600}
@@ -128,7 +129,7 @@ a{color:var(--acc)}
 </style></head><body>
 <header><div class="bar"><h1>EVERBORN 상황판<small id="upd">불러오는 중…</small></h1>
 <div class="pc" id="pc" title=""><span class="dot" id="dot"></span><span id="pctxt">병석 PC 확인 중</span></div><div class="pc" id="pc2" title=""><span class="dot" id="dot2"></span><span id="pctxt2">한울 PC 확인 중</span></div><div class="pc" id="pc3" title=""><span class="dot" id="dot3"></span><span id="pctxt3">우석 PC 확인 중</span></div></div>
-<nav><a href="#now">현재</a><a href="#next">다음 할 일</a><a href="#pics">진행 사진</a><a href="#rules">작업 분배 규칙</a><a href="#todo">사람이 할 일</a><a href="?story" target="_blank" rel="noopener">이야기 ↗</a><a href="#" id="me">나: ?</a></nav></header>
+<nav><a href="#now">현재</a><a href="#next">다음 할 일</a><a href="#pics">진행 사진</a><a href="#rules">작업 분배 규칙</a><a href="#todo">사람이 할 일</a><a href="#road">로드맵</a><a href="?story" target="_blank" rel="noopener">이야기 ↗</a><a href="#" id="me">나: ?</a></nav></header>
 <div id="gal"><div class="gb" id="gb"></div><div id="gg"></div><div class="pg" id="gp"></div></div>
 <div id="stv"><nav id="sl" aria-label="이야기 목록"></nav><article id="sr" tabindex="-1"></article></div>
 <main id="main">
@@ -151,6 +152,7 @@ a{color:var(--acc)}
 <h4>할 것 <span class="n" id="c_todo"></span></h4><ol class="todo" id="l_todo"></ol>
 <details class="st" data-k="_game"><summary><span>게임 만들기에서 사람만 할 수 있는 일</span><span class="meta" id="c_game"></span></summary><div class="note2" style="margin:0 0 8px">단계를 눌러 펴고, 일을 눌러 자세히. 끝난 일은 오른쪽 칸 체크.</div><div id="l_game"></div></details>
 <details class="st" data-k="_old"><summary><span>지난 기록</span><span class="meta" id="c_old"></span></summary><div id="l_old"></div></details></section>
+<section class="wide" id="road"><h2>로드맵 <span class="n" id="c_road"></span></h2><div id="l_road"><div class="empty">읽는 중…</div></div></section>
 <section class="wide" id="story"><h2>이야기·세계관 <span class="n" id="c_story"></span></h2>
 <div class="row" style="margin-top:0"><button id="story_open">이야기 새 창으로 보기</button><span class="meta">세계관 글, 정한 것, 대본, 질문과 답</span></div></section>
 </main>
@@ -326,6 +328,16 @@ async function drawDoc(p,moved){if(!moved)return;const d=docs.find(x=>x.p===p);i
 function drawQA(){const el=$('l_qa');if(!el||!story)return;const Q=story.qa||[];
  el.innerHTML=Q.length?Q.map((x,i)=>'<div class="q'+(x.a?'':' ans')+'"><div class="t">'+(i+1)+'. '+esc(x.q)+'</div><div class="meta">'+esc(x.q_by||'')+' '+esc(x.q_at||'')+'</div><div class="a">'+(x.a?esc(x.a):'<span class="meta">답 기다리는 중</span>')+'</div>'+(x.a_at?'<div class="meta">클로드 '+esc(x.a_at)+'</div>':'')+'</div>').reverse().join(''):'<div class="empty">아직 질문 없음</div>'}
 if(STY){addEventListener('hashchange',drawStory);getFile('이야기/목록.json').then(f=>{docs=f.text?JSON.parse(f.text):[];if(where().startsWith('d:'))stPos=null;drawStory()}).catch(e=>{docErr=e.message;drawStory()})}
+let roadT='';
+async function loadRoad(){const el=$('l_road');if(!el||STY||GAL)return;try{const f=await getFile('상황판/로드맵.json');if(!f.text){el.innerHTML='<div class="empty">아직 없음</div>';return}if(f.text===roadT)return;const r=JSON.parse(f.text);roadT=f.text;
+ const D=x=>Date.parse(x+'T00:00:00+09:00'),a=D(r.from),z=D(r.to)+864e5,P=t=>Math.max(0,Math.min(100,(t-a)/(z-a)*100)),md1=x=>+x.slice(5,7)+'/'+ +x.slice(8),now=P(Date.now());
+ const mon=[];for(let m=new Date(a);m<z;m=new Date(m.getFullYear(),m.getMonth()+1,1))mon.push('<span style="left:'+P(+m)+'%">'+(m.getMonth()+1)+'월</span>');
+ $('c_road').textContent='갱신 '+(r.updated||'');
+ const op=new Set([...el.querySelectorAll('details[open]')].map(x=>x.dataset.h));
+ el.innerHTML='<p class="rh">'+esc(r.head)+'</p><p class="rs">'+esc(r.sub)+'</p><div class="gt"><div class="gm">'+mon.join('')+'</div>'+r.bars.map(b=>'<div class="gr"><div class="gl">'+esc(b[0])+' <span>'+md1(b[1])+'~'+md1(b[2])+'</span></div><div class="gk"><i class="'+esc(b[3])+'" style="left:'+P(D(b[1]))+'%;width:'+(P(D(b[2])+864e5)-P(D(b[1])))+'%"></i><u style="left:'+now+'%"></u></div></div>').join('')+'</div>'
+  +r.parts.map(p=>'<details class="st" data-h="'+esc(p.h)+'"'+(op.has(p.h)?' open':'')+'><summary><span>'+esc(p.h)+'</span></summary><div class="md">'+md(p.md)+'</div></details>').join('')}
+ catch(e){if(!roadT)el.innerHTML='<div class="empty">못 읽음('+esc(e.message)+')</div>'}}
+if(!GAL&&!STY){loadRoad();setInterval(()=>{if(!document.hidden)loadRoad()},300000)}
 async function loadStory(){try{const f=await getFile('상황판/story.json');if(f.text){story=JSON.parse(f.text);drawStory()}}catch(e){if(STY&&!story){$('upd').textContent='읽기 실패('+e.message+')'}}}
 async function changeStory(fn,msg){for(let i=0;i<4;i++){const f=await getFile('상황판/story.json');const d=f.text?JSON.parse(f.text):{sections:[]};fn(d);d.updated=stamp();
  const body={message:msg,content:b64e(JSON.stringify(d,null,1)+'\n'),branch:'main'};if(f.sha)body.sha=f.sha;
