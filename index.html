@@ -231,7 +231,9 @@ function drawGame(){if(!game)return;const G=answers.game_done||{},open=new Set([
 let pics=[],picKey='';const picShow=innerWidth<=720?{b:4,h:4,u:4}:{b:6,h:6,u:6};const blobs={};
 async function picURL(f){if(blobs[f])return blobs[f];const r=await fetch(cp(f,PICS)+'?ref=main',{headers:Object.assign(hdr(),{Accept:'application/vnd.github.raw'})});if(!r.ok)throw new Error(r.status);return blobs[f]=URL.createObjectURL(await r.blob())}
 const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const im=e.target;try{im.style.backgroundImage='url("'+await picURL(im.dataset.f)+'")'}catch(x){im.textContent='못 읽음'}}),{rootMargin:'300px'});
-function picCard(p){const i=pics.indexOf(p);return '<button class="pic" data-pic="'+i+'"><div class="im" data-f="'+esc(p.f)+'"></div><div class="cap"><div>'+esc(p.d||'(설명 없음)')+'</div><span class="meta">'+esc(p.at)+' · '+aiOf(p)+'</span></div></button>'}
+// 검사 전 딱지는 지우지 않고 설명 뒤로 보냄
+const dsc=p=>{const m=/^(중간 그림, 미통과: .*?만든 쪽만 봄)\s+(.+)$/.exec(p.d||'');return m?m[2]+' (검사 전)':p.d||''};
+function picCard(p){const i=pics.indexOf(p);return '<button class="pic" data-pic="'+i+'"><div class="im" data-f="'+esc(p.f)+'"></div><div class="cap"><div>'+esc(dsc(p)||'(설명 없음)')+'</div><span class="meta">'+esc(p.at)+' · '+aiOf(p)+'</span></div></button>'}
 function drawPics(){if(GAL){const k=pics.length+':'+(pics[0]?.f||'');if(k!==picKey){picKey=k;drawGal()}return}const k=pics.length+':'+picShow.b+':'+picShow.h+':'+(pics[0]?.f||'');if(k===picKey)return;picKey=k;
  for(const[s]of PP){const L=pics.filter(p=>pcOf(p)===s);$('c_pics_'+s).textContent=L.length?L.length+'장 · 마지막 '+L[0].at.slice(5):'0장';
   $('l_pics_'+s).innerHTML=L.length?L.slice(0,picShow[s]).map(picCard).join(''):'<div class="empty">아직 없음</div>';$('more_'+s).hidden=L.length<=picShow[s];$('l_pics_'+s).querySelectorAll('.im').forEach(e=>io.observe(e))}}
@@ -252,7 +254,7 @@ function drawGal(){const L=galList(),n=PER(),N=Math.max(1,Math.ceil(L.length/n))
  $('gb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',g[b.dataset.g]===b.dataset.v));$('upd').textContent='진행 사진 '+L.length+'장';
  $('gg').innerHTML=L.slice(g.pg*n,g.pg*n+n).map(picCard).join('')||'<div class="empty">맞는 사진이 없음</div>';$('gg').querySelectorAll('.im').forEach(e=>io.observe(e));
  $('gp').innerHTML=N<2?'':Array.from({length:N},(_,i)=>'<button data-p="'+i+'" class="'+(i===g.pg?'on':'')+'">'+(i+1)+'</button>').join('')}
-let cur=null;async function show(p){cur=p;$('lbimg').src='';$('lbcap').textContent=(p.d||'')+' · '+p.at;$('lb').classList.add('show');try{const u=await picURL(p.f);if(cur===p)$('lbimg').src=u}catch(x){$('lbcap').textContent='그림 못 읽음'}}
+let cur=null;async function show(p){cur=p;$('lbimg').src='';$('lbcap').textContent=dsc(p)+' · '+p.at;$('lb').classList.add('show');try{const u=await picURL(p.f);if(cur===p)$('lbimg').src=u}catch(x){$('lbcap').textContent='그림 못 읽음'}}
 function step(d){const L=GAL?galList():pics.filter(p=>pcOf(p)===pcOf(cur)),j=L.findIndex(p=>p.f===cur.f);if(j>=0&&L[j+d])show(L[j+d])}
 $('lbp').onclick=e=>{e.stopPropagation();step(-1)};$('lbn').onclick=e=>{e.stopPropagation();step(1)};
 $('lb').onclick=()=>$('lb').classList.remove('show');
