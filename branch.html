@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Everborn 개발 Branch</title>
+<style>
+@font-face{font-family:"Pretendard";font-weight:45 920;font-display:block;src:local("Pretendard Variable"),url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/woff2/PretendardVariable.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#f1f5f9;--mute:#a3b1c6;--line:#ffffff24;--panel:#1b263b;--bar:#0f172a;
+--done:#6ee7b7;--doing:#93c5fd;--plan:#cbd5e1;--ask:#fcd34d;--hold:#c4b5fd;--warn:#fda4af}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#0b1120;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 20px;background:var(--bar);border-bottom:1px solid var(--line);z-index:5}
+.logo{width:32px;height:32px;border-radius:8px;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+h1{font-size:15px;font-weight:700;margin:0 8px 0 -6px}
+.seg,#zoom{display:flex;gap:4px;background:#1e293b;padding:4px;border-radius:10px}
+.seg button,#zoom button{border:0;background:none;padding:7px 13px;font-size:13px;font-weight:500;border-radius:7px;color:#cbd5e1;white-space:nowrap}
+.seg button:hover,#zoom button:hover{background:#ffffff14;color:#fff}
+.seg button[aria-pressed=true]{background:#2563eb;color:#fff;font-weight:700}
+.back{font-size:13px;color:#cbd5e1;text-decoration:none;padding:7px 12px;border-radius:9px;border:1px solid var(--line)}.back:hover{color:#fff;background:#ffffff14}
+#msg{margin:auto;max-width:520px;padding:28px;text-align:center;line-height:1.7}#msg a{color:#93c5fd}
+.log{margin:0;padding:0;list-style:none}.log li{padding:11px 18px;border-bottom:1px solid #ffffff14;font-size:15px}.log li:last-child{border:0}.log time{color:#93c5fd;font-weight:700;margin-right:12px}
+.asof{margin-left:auto;font-size:12px;color:var(--mute)}
+#boardView{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;
+background:radial-gradient(#ffffff12 1px,transparent 1px) 0 0/26px 26px,radial-gradient(60% 70% at 88% 0,#2563eb3d,transparent 70%),linear-gradient(135deg,#0b1120,#131d31 50%,#121a45)}
+#boardView.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.node{position:absolute;text-align:center;border-radius:28px}
+.root,.chap,.grp{white-space:nowrap;width:max-content}
+.root{background:#f8fafc;color:#0f172a;padding:26px 54px}
+.root b{display:block;font-size:72px;font-weight:800;letter-spacing:-.025em}.root span{font-size:30px;color:#475569}
+.chap{border:0;color:#fff;padding:22px 42px;min-width:420px}
+.chap b{display:block;font-size:62px;font-weight:800;letter-spacing:-.02em}.chap span{font-size:28px}
+.grp{border:3px solid;padding:11px 30px;font-size:36px;font-weight:700;border-radius:999px;background:#131c30}
+.col{border-radius:20px;padding:15px 12px;width:300px;color:#fff}
+.col b{display:block;font-size:28px;line-height:1.25}.col span{font-size:21px;color:#ffffffe0}
+.card{position:absolute;width:276px;background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:13px 14px;text-align:left}
+.card>b,.card>.meta{position:relative}
+.water{position:absolute;inset:0;overflow:hidden;border-radius:16px;pointer-events:none}
+.water svg{position:absolute;left:0;top:0;overflow:visible}
+.water .sway{position:absolute;inset:0;animation:sway 3.6s ease-in-out infinite alternate}
+.water .flow{animation:flow 3.2s linear infinite;will-change:transform}
+.water .sway+.sway{animation-duration:2.7s;animation-direction:alternate-reverse}
+.water .sway+.sway .flow{animation-duration:4.7s;animation-direction:reverse}
+.water.full::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#ffffff2e 50%,transparent 65%);animation:sheen 4.5s ease-in-out infinite}
+@keyframes flow{to{transform:translateY(-72px)}}
+@keyframes sway{from{transform:translateX(-3px)}to{transform:translateX(4px)}}
+@keyframes sheen{from{transform:translateX(-100%)}60%,to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.water *,.water::after{animation:none!important}}
+.card:hover{border-color:#7dd3fc}
+.card b{display:block;font-size:25px;line-height:1.3;color:#fff}
+.card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-top:8px;font-size:20px;color:#e2e8f0}
+.card .st,.card .tag{background:#0b1120d9;border-radius:999px;padding:1px 11px;font-size:18px;font-weight:700}
+.card .st{color:var(--k)}.card .tag{color:var(--warn)}
+.card .pc-n{color:#fff;font-weight:800;margin-left:auto}
+.card.dim,.dimw{opacity:.16}
+.card.on{outline:4px solid #fbbf24}
+.card[data-s="미룸"],.card[data-s="답기다림"]{border-style:dashed;border-color:#ffffff4d}
+#zoom{position:absolute;right:16px;bottom:16px;border:1px solid var(--line)}
+#zoom button{min-width:38px;height:36px}
+#legend{position:absolute;left:16px;bottom:16px;background:#1e293b;border:1px solid var(--line);border-radius:14px;padding:10px 15px;font-size:13px;color:#e2e8f0;display:flex;flex-wrap:wrap;gap:4px 14px;max-width:calc(100% - 470px)}
+#legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#detail{position:absolute;right:16px;top:16px;width:350px;max-width:calc(100% - 32px);max-height:calc(100% - 90px);overflow:auto;background:#1e293b;border:1px solid #ffffff2e;border-radius:20px;padding:20px;box-shadow:0 12px 40px #0009;cursor:auto}
+#detail[hidden]{display:none}
+#detail h2{font-size:20px;letter-spacing:-.01em;margin:0 32px 10px 0}
+#detail dl{margin:0;font-size:15px;line-height:1.6}#detail dt{color:#93c5fd;font-size:12px;font-weight:600;margin-top:11px}#detail dd{margin:0;overflow-wrap:anywhere}
+#detail .x{position:absolute;right:12px;top:12px;border:0;background:#ffffff14;border-radius:9px;font-size:20px;width:34px;height:34px}
+#statusView{flex:1;overflow:auto;padding:32px 20px 70px}
+#statusView[hidden],#boardView[hidden]{display:none}
+#status{scroll-margin-top:32px}
+.wrap{max-width:1200px;margin:auto}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:38px;background:radial-gradient(50% 90% at 96% 0,#3b82f64d,transparent 75%),linear-gradient(135deg,#0f172a,#1e293b 50%,#172554);border:1px solid var(--line)}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:#3b82f633;border:1px solid #60a5fa4d;color:#bfdbfe;font-size:12px;font-weight:600}
+.hero h2{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:16px 0 12px}
+.hero p{margin:0;max-width:66ch;color:#e2e8f0;line-height:1.65}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:30px;padding-top:24px;border-top:1px solid #ffffff1a}
+.kpi div{background:#ffffff14;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:12px;color:#cbd5e1}
+.kpi b{display:block;font-size:24px;font-weight:800;color:#93c5fd;margin:4px 0}
+.wrap h3.t{font-size:23px;font-weight:700;letter-spacing:-.01em;margin:46px 0 16px}
+.pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;line-height:1.6;font-size:15px}
+.pc header{display:block;background:#2563eb;border:0;padding:14px 20px}.pc header span{display:block;font-size:13px;color:#eff6ff}.pc header h4{margin:0;font-size:18px}
+.pc .in{padding:16px 20px 20px}.pc p{margin:0 0 12px}.pc ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.pc li{background:#ffffff0d;border-radius:10px;padding:8px 12px}
+.pc .b{margin:14px 0;background:#4c051966;border:1px solid #fda4af4d;color:#fecdd3;border-radius:12px;padding:10px 13px}.pc small{color:var(--mute)}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 18px;border-bottom:1px solid #ffffff14;font-size:15px;line-height:1.55;vertical-align:top}tr:last-child td{border-bottom:0}th{font-size:12px;color:var(--mute);font-weight:600;background:#ffffff0a;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+.notes{background:#1e3a8a40;border:1px solid #60a5fa40;border-radius:18px;padding:18px 24px 18px 42px;line-height:1.7;margin:0}
+.notes li{margin:6px 0}
+@media(max-width:1000px){#legend{display:none}.asof{margin-left:0}.hero{padding:26px 22px}}
+</style></head><body>
+<header><span class="logo" aria-hidden="true">E</span><h1>Everborn 개발 Branch</h1>
+<div class="seg" id="tabs"><button data-v="board" aria-pressed="true">Branch 보드</button><button data-v="status" aria-pressed="false">현재 현황</button></div>
+<div class="seg" id="who" aria-label="사람별로 보기"></div>
+<a class="back" href="./">상황판</a><span class="asof" id="asof"></span></header>
+<main id="boardView"><div id="world"><svg id="wires"></svg></div>
+<div id="legend"></div>
+<div id="zoom"><button data-z="all">전체</button><button data-z="c1">Chapter 1</button><button data-z="c2">Chapter 2</button><button data-z="c3">Multiplay</button><button data-z="out" aria-label="축소">−</button><button data-z="in" aria-label="확대">+</button></div>
+<aside id="detail" hidden></aside></main>
+<main id="statusView" hidden><div class="wrap" id="status"></div></main>
+<script type="module">
+const D=await(async()=>{const say=h=>{document.querySelectorAll('main').forEach(m=>m.hidden=true);const d=document.createElement('div');d.id='msg';d.innerHTML=h;document.body.append(d);return new Promise(()=>{})};
+ let k='';try{k=localStorage.getItem('eb_tok')||''}catch(e){}
+ const B='<br><a href="./">상황판으로 가기</a>';
+ if(!k)return say('자료는 비공개 저장소에 있습니다. 상황판에서 깃허브 열쇠를 한 번 넣으면 이 판도 보입니다.'+B);
+ try{const r=await fetch('https://api.github.com/repos/lbs1109/everborn-life-game/contents/'+encodeURIComponent('상황판')+'/branch.json?ref=main&t='+Date.now(),{headers:{Accept:'application/vnd.github.raw+json',Authorization:'token '+k},cache:'no-store'});
+  if(!r.ok)return say((r.status===401?'깃허브 열쇠가 맞지 않거나 기한이 지났습니다. 상황판에서 다시 넣어 주세요.':'판을 읽지 못했습니다('+r.status+').')+B);return await r.json()}
+ catch(e){return say('판을 읽지 못했습니다. 인터넷 연결을 보고 새로고침해 주세요.'+B)}})();
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SC={'됨':['--done','됨'],'진행':['--doing','진행 중'],'예정':['--plan','예정'],'답기다림':['--ask','답 기다림'],'미룸':['--hold','미룸']};
+const CC={c1:'#2563eb',c2:'#7c3aed',c3:'#0f766e'},LC={c1:'#60a5fa',c2:'#a78bfa',c3:'#2dd4bf'};
+const world=$('#world'),wires=$('#wires'),view=$('#boardView');
+function el(cls,html,tag='div'){const e=document.createElement(tag);e.className=cls;e.innerHTML=html;world.append(e);return e}
+const put=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
+const COLW=300,GAP=26,GG=40,CG=130;
+let paths='',boxes={},W=0,H=0;
+// 부모에서 내려와 가로 막대를 거쳐 자식으로
+function tree(px,py,kids,y2,c,w){const my=(py+y2)/2;paths+=`<path d="M${px} ${py}V${my}" stroke="${c}" stroke-width="${w}"/>`;
+ const xs=kids.concat(px);paths+=`<path d="M${Math.min(...xs)} ${my}H${Math.max(...xs)}" stroke="${c}" stroke-width="${w}"/>`;
+ kids.forEach(x=>paths+=`<path d="M${x} ${my}V${y2}" stroke="${c}" stroke-width="${w}"/>`)}
+
+function water(cd,p){if(!p)return;const w=cd.clientWidth,h=cd.clientHeight,L=72,full=p>=100,x=full?w+30:w*p/100,A=Math.min(6,x*.3);
+ const edge=(ph,a)=>{let d=`M-20 0`;for(let y=0;y<=h+L;y+=4)d+=`L${(x+Math.sin((y/L)*2*Math.PI+ph)*a).toFixed(1)} ${y}`;return d+`L-20 ${h+L}Z`};
+ const e=document.createElement('span');e.className='water'+(full?' full':'');e.dataset.p=p;
+ e.innerHTML=[[0,A,'#38bdf8',.3],[2.2,A*.75,'#38bdf8',.3]].map(([ph,a,c,o])=>`<span class="sway"><svg class="flow" width="${w}" height="${h+L}"><path d="${edge(ph,a)}" fill="${c}" fill-opacity="${o}" stroke="#7dd3fc" stroke-width="2.5" stroke-opacity="${ph?.95:.35}"/></svg></span>`).join('');
+ cd.prepend(e)}
+const pct=i=>(i.pk==='절반'||i.pk==='시작'?'약 ':'')+i.p+'%';
+function build(){
+ const root=el('node root',`<b>${esc(D.root.t)}</b><span>${esc(D.root.n)}</span>`);
+ const Y0=40,Y1=Y0+root.offsetHeight+90;let x=60,chs=[];
+ for(const ch of D.chapters){
+  const c=LC[ch.id],groups=[];let cx0=x;
+  ch.cols.forEach(co=>{let g=groups.at(-1);if(!g||g.t!==co.g)groups.push(g={t:co.g,cols:[]});g.cols.push(co)});
+  const e=el('node chap',`<b>${esc(ch.t)}</b><span>${esc(ch.sub)}</span>`,'button');e.style.background=CC[ch.id];e.onclick=()=>focus(ch.id);
+  const Y2=Y1+e.offsetHeight+84,gx=[];
+  for(const g of groups){
+   const ge=el('node grp',esc(g.t));ge.style.borderColor=c;ge.style.color='#fff';
+   const Y3=Y2+ge.offsetHeight+64,start=x,cxs=[];
+   const gw=g.cols.length*COLW+(g.cols.length-1)*GAP,need=Math.max(gw,ge.offsetWidth);x+=(need-gw)/2;
+   for(const co of g.cols){
+    const ce=el('node col',`<b>${esc(co.t)}</b><span>${co.who==='함께'?'셋이 함께':esc(co.who)}</span>`);ce.style.background=CC[ch.id];put(ce,x,Y3);cxs.push(x+COLW/2);
+    let y=Y3+ce.offsetHeight+26;const sx=x+8,top=Y3+ce.offsetHeight;let last=top;
+    for(const it of co.items){
+     const k=SC[it.s],cd=el('card',`<b>${esc(it.t)}</b><span class="meta"><span class="st">${k[1]}</span>${it.date?`<span>${esc(it.date)}</span>`:''}<span>${esc(it.w)}</span>${it.risk?'<span class="tag">위험</span>':''}${it.why?`<span class="tag">${esc(it.why)}</span>`:''}${it.p?`<span class="pc-n">${pct(it)}</span>`:''}</span>`,'button');
+     cd.style.setProperty('--k',`var(${k[0]})`);cd.dataset.s=it.s;cd.dataset.w=it.w;put(cd,x+24,y);
+     water(cd,it.p);cd.onclick=()=>show(it,cd,ch,co);
+     last=y+cd.offsetHeight/2;paths+=`<path d="M${sx} ${last}H${x+24}" stroke="${c}" stroke-width="2.5"/>`;
+     y+=cd.offsetHeight+14;
+    }
+    paths+=`<path d="M${sx} ${top}V${last}" stroke="${c}" stroke-width="2.5"/>`;H=Math.max(H,y);x+=COLW+GAP;
+   }
+   x=start+need;const gc=(start+x)/2;put(ge,gc-ge.offsetWidth/2,Y2);tree(gc,Y2+ge.offsetHeight,cxs,Y3,c,3);gx.push(gc);x+=GG;
+  }
+  x-=GG;const mid=(cx0+x)/2;put(e,mid-e.offsetWidth/2,Y1);tree(mid,Y1+e.offsetHeight,gx,Y2,c,5);
+  boxes[ch.id]=[cx0-30,Y1-30,x+30,0];chs.push([mid,c]);x+=CG;
+ }
+ W=x-CG+60;H+=40;const rc=W/2;put(root,rc-root.offsetWidth/2,Y0);
+ tree(rc,Y0+root.offsetHeight,chs.map(a=>a[0]),Y1,'#e2e8f0',7);
+ for(const k in boxes)boxes[k][3]=H;boxes.all=[0,0,W,H];
+ wires.setAttribute('width',W);wires.setAttribute('height',H);wires.innerHTML=`<g fill="none" stroke-linecap="round">${paths}</g>`;
+ world.style.width=W+'px';world.style.height=H+'px';
+}
+let s=1,tx=0,ty=0,cur='all';const apply=()=>world.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+function focus(k){cur=k;const[a,b,c,d]=boxes[k],vw=view.clientWidth,vh=view.clientHeight;
+ s=Math.min((vw-30)/(c-a),(vh-30)/(d-b),1.1);if(k!=='all'&&vw<700)s=Math.max(s,.55);
+ tx=(c-a)*s>vw?15-a*s:(vw-(c-a)*s)/2-a*s;ty=Math.max(15,(vh-(d-b)*s)/2)-b*s;apply()}
+function zoom(f,x=view.clientWidth/2,y=view.clientHeight/2){const n=Math.min(2,Math.max(.08,s*f));tx=x-(x-tx)*n/s;ty=y-(y-ty)*n/s;s=n;apply()}
+view.addEventListener('wheel',e=>{if(e.target.closest('#detail'))return;e.preventDefault();const r=view.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0014),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const P=new Map();let moved=0;
+view.addEventListener('pointerdown',e=>{if(e.target.closest('#detail,#zoom,#legend'))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0});
+addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const r=view.getBoundingClientRect();
+ if(P.size===1){tx+=e.clientX-p[0];ty+=e.clientY-p[1];moved+=Math.abs(e.clientX-p[0])+Math.abs(e.clientY-p[1]);if(moved>5)view.classList.add('drag');apply()}
+ else{const o=[...P].find(q=>q[0]!==e.pointerId)[1],d=q=>Math.hypot(q[0]-o[0],q[1]-o[1]);moved=99;zoom(d([e.clientX,e.clientY])/Math.max(1,d(p)),o[0]-r.left,o[1]-r.top)}
+ P.set(e.pointerId,[e.clientX,e.clientY])});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{P.delete(e.pointerId);view.classList.remove('drag')});
+view.addEventListener('click',e=>{if(moved>5){e.stopPropagation();e.preventDefault();moved=0}},true);
+$('#zoom').onclick=e=>{const z=e.target.dataset.z;if(z==='in')zoom(1.3);else if(z==='out')zoom(1/1.3);else if(z)focus(z)};
+const det=$('#detail');function hide(){det.hidden=true;document.querySelectorAll('.card.on').forEach(c=>c.classList.remove('on'))}
+function show(it,cd,ch,co){hide();cd.classList.add('on');const row=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
+ const why={'모호':'아직 정해지지 않음','기술':'지금 기술로 부족함','시간':'시간이 많이 듦'};
+ det.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>${esc(it.t)}</h2><dl>${row('자리',ch.t+' > '+co.g+' > '+co.t)}${row('상태',SC[it.s][1])}${row('진척도',pct(it)+(it.pw?' ('+it.pw+')':''))}${row('지금',it.n)}${row('날짜',it.date)}${row('맡은 사람',it.w)}${row('Chapter 2에 둔 까닭',why[it.why])}${row('위험(안 되면 Chapter 2 후보, 제안)',it.risk)}${row('미로 단계',(it.m||[]).map(n=>n+'. '+D.miro[n]).join(', '))}${row('근거',it.src)}</dl>`;
+ det.hidden=false;det.querySelector('.x').onclick=hide}
+addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+const all=D.chapters.flatMap(c=>c.cols.flatMap(k=>k.items));
+$('#legend').innerHTML=Object.entries(SC).map(([k,v])=>`<span><i style="background:var(${v[0]})"></i>${v[1]} ${all.filter(i=>i.s===k).length}</span>`).join('')+'<span><i style="background:#38bdf8"></i>하늘색 물 = 진척도</span><span>끌어서 옮기기, 휠로 확대, 누르면 자세히</span>';
+$('#who').innerHTML=['모두','병석','한울','우석'].map((w,i)=>`<button data-w="${w}" aria-pressed="${!i}">${w}</button>`).join('');
+$('#who').onclick=e=>{const w=e.target.dataset.w;if(!w)return;[...e.currentTarget.children].forEach(b=>b.setAttribute('aria-pressed',b===e.target));
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('dim',w!=='모두'&&!c.dataset.w.includes(w)))};
+function tab(v){$('#boardView').hidden=v!=='board';$('#statusView').hidden=v==='board';$('#who').style.visibility=v==='board'?'':'hidden';if(v==='board'&&boxes.all)focus(cur);
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+$('#tabs').onclick=e=>{if(e.target.dataset.v)tab(e.target.dataset.v)};
+$('#asof').textContent='갱신 '+D.updated+', 깃허브 '+D.git.at+' 기준';
+const S=D.status,tb=(h,r)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(a=>`<tr>${a.map(x=>`<td class="num">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const c1=D.chapters[0].cols.flatMap(k=>k.items),N=f=>c1.filter(f).length;
+$('#status').innerHTML=`<section class="hero"><span class="pill">깃허브 ${D.git.at} 기준</span><h2>Everborn 현재 현황</h2><p>병석, 한울, 우석 세 PC가 깃허브와 편지에 남긴 기록으로 정리했습니다.</p>
+<div class="kpi"><div>Chapter 1 항목<b>${c1.length}개</b>지금 작업, Tutorial, Test, Demo</div><div>완료<b>${N(i=>i.p>=100)}개</b>물이 끝까지 찬 항목</div><div>손댄 항목<b>${N(i=>i.p>0&&i.p<100)}개</b>물이 일부 찬 항목</div><div>다음 날짜<b>${esc(S.gates[0][0])}</b>${esc(S.gates[0][1])}</div></div></section>
+<h3 class="t">세 PC가 지금 하는 일</h3><div class="pcs">${S.pcs.map(p=>`<section class="pc"><header><h4>${p.w} PC</h4><span>${esc(p.role)}</span></header><div class="in"><p><b>${esc(p.now)}</b></p><ul>${p.next.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="b">${esc(p.block)}</p><small>깃허브에 올린 횟수: 최근 7일 ${D.git.n[p.w][0]}번, 최근 하루 ${D.git.n[p.w][1]}번<br>${esc(p.at)}</small></div></section>`).join('')}</div>
+<h3 class="t">최근에 바뀐 것</h3><div class="tw"><ul class="log">${(D.log||[]).slice(0,40).map(l=>`<li><time>${esc(l.at)}</time>${esc(l.t)}</li>`).join('')||'<li>아직 없음</li>'}</ul></div>
+<h3 class="t">Chapter별 일의 수</h3>${tb(['갈래','모두','됨','진행 중','예정','답 기다림','미룸'],D.chapters.map(c=>{const i=c.cols.flatMap(k=>k.items);return[c.t,i.length,...['됨','진행','예정','답기다림','미룸'].map(k=>i.filter(x=>x.s===k).length)]}))}
+<h3 class="t">다가오는 날짜</h3>${tb(['날','되어야 하는 것'],S.gates)}
+<h3 class="t">사람의 답을 기다리는 물음</h3>${tb(['누구','물음'],S.asks)}
+<h3 class="t">읽을 때 알아 둘 것</h3><ul class="notes">${S.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+Promise.race([Promise.all([400,700,800].map(w=>document.fonts.load(w+' 20px Pretendard','가A'))),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}).then(()=>{build();focus('all');const h=location.hash.slice(1);if(h==='status')tab('status');else if(boxes[h])focus(h)});
+addEventListener('resize',()=>{if(boxes.all&&!$('#boardView').hidden)focus(cur)});
+</script></body></html>
