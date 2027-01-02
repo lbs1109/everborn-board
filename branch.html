@@ -110,7 +110,7 @@ const D=await(async()=>{const say=h=>{document.querySelectorAll('main').forEach(
   if(!r.ok)return say((r.status===401?'깃허브 열쇠가 맞지 않거나 기한이 지났습니다. 상황판에서 다시 넣어 주세요.':'판을 읽지 못했습니다('+r.status+').')+B);return await r.json()}
  catch(e){return say('판을 읽지 못했습니다. 인터넷 연결을 보고 새로고침해 주세요.'+B)}})();
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SC={'됨':['--done','됨'],'진행':['--doing','진행 중'],'예정':['--plan','예정'],'답기다림':['--ask','답 기다림'],'미룸':['--hold','미룸']};
+const SC={'됨':['--done','됨'],'진행':['--doing','진행 중'],'예정':['--plan','예정'],'답기다림':['--ask','답 기다림'],'미룸':['--hold','보류']};
 const CC={c1:'#2563eb',c2:'#7c3aed',c3:'#0f766e'},LC={c1:'#60a5fa',c2:'#a78bfa',c3:'#2dd4bf'};
 const world=$('#world'),wires=$('#wires'),view=$('#boardView');
 function el(cls,html,tag='div'){const e=document.createElement(tag);e.className=cls;e.innerHTML=html;world.append(e);return e}
@@ -144,7 +144,7 @@ function build(){
     const ce=el('node col',`<b>${esc(co.t)}</b><span>${co.who==='함께'?'셋이 함께':esc(co.who)}</span>`);ce.style.background=CC[ch.id];put(ce,x,Y3);cxs.push(x+COLW/2);
     let y=Y3+ce.offsetHeight+26;const sx=x+8,top=Y3+ce.offsetHeight;let last=top;
     for(const it of co.items){
-     const k=SC[it.s],cd=el('card',`<b>${esc(it.t)}</b><span class="meta"><span class="st">${k[1]}</span>${it.date?`<span>${esc(it.date)}</span>`:''}<span>${esc(it.w)}</span>${it.risk?'<span class="tag">위험</span>':''}${it.why?`<span class="tag">${esc(it.why)}</span>`:''}${it.p?`<span class="pc-n">${pct(it)}</span>`:''}</span>`,'button');
+     const k=SC[it.s],cd=el('card',`<b>${esc(it.t)}</b><span class="meta"><span class="st">${k[1]}</span>${it.date?`<span>${esc(it.date)}</span>`:''}<span>${esc(it.w)}</span>${it.risk?'<span class="tag">위험</span>':''}${it.p?`<span class="pc-n">${pct(it)}</span>`:''}</span>`,'button');
      cd.style.setProperty('--k',`var(${k[0]})`);cd.dataset.s=it.s;cd.dataset.w=it.w;put(cd,x+24,y);
      water(cd,it.p);cd.onclick=()=>show(it,cd,ch,co);
      last=y+cd.offsetHeight/2;paths+=`<path d="M${sx} ${last}H${x+24}" stroke="${c}" stroke-width="2.5"/>`;
@@ -180,8 +180,7 @@ view.addEventListener('click',e=>{if(moved>5){e.stopPropagation();e.preventDefau
 $('#zoom').onclick=e=>{const z=e.target.dataset.z;if(z==='in')zoom(1.3);else if(z==='out')zoom(1/1.3);else if(z)focus(z)};
 const det=$('#detail');function hide(){det.hidden=true;document.querySelectorAll('.card.on').forEach(c=>c.classList.remove('on'))}
 function show(it,cd,ch,co){hide();cd.classList.add('on');const row=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
- const why={'모호':'아직 정해지지 않음','기술':'지금 기술로 부족함','시간':'시간이 많이 듦'};
- det.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>${esc(it.t)}</h2><dl>${row('자리',ch.t+' > '+co.g+' > '+co.t)}${row('상태',SC[it.s][1])}${row('진척도',pct(it)+(it.pw?' ('+it.pw+')':''))}${row('지금',it.n)}${row('날짜',it.date)}${row('맡은 사람',it.w)}${row('Chapter 2에 둔 까닭',why[it.why])}${row('위험(안 되면 Chapter 2 후보, 제안)',it.risk)}${row('미로 단계',(it.m||[]).map(n=>n+'. '+D.miro[n]).join(', '))}${row('근거',it.src)}</dl>`;
+ det.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>${esc(it.t)}</h2><dl>${row('자리',ch.t+' > '+co.g+' > '+co.t)}${row('상태',SC[it.s][1])}${row('진척도',pct(it)+(it.pw?' ('+it.pw+')':''))}${row('지금',it.n)}${row('날짜',it.date)}${row('맡은 사람',it.w)}${row('위험(기한을 맞추기 어려워 보임, 제안)',it.risk)}${row('미로 단계',(it.m||[]).map(n=>n+'. '+D.miro[n]).join(', '))}${row('근거',it.src)}</dl>`;
  det.hidden=false;det.querySelector('.x').onclick=hide}
 addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 const all=D.chapters.flatMap(c=>c.cols.flatMap(k=>k.items));
@@ -196,10 +195,10 @@ $('#asof').textContent='갱신 '+D.updated+', 깃허브 '+D.git.at+' 기준';
 const S=D.status,tb=(h,r)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(a=>`<tr>${a.map(x=>`<td class="num">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const c1=D.chapters[0].cols.flatMap(k=>k.items),N=f=>c1.filter(f).length;
 $('#status').innerHTML=`<section class="hero"><span class="pill">깃허브 ${D.git.at} 기준</span><h2>Everborn 현재 현황</h2><p>병석, 한울, 우석 세 PC가 깃허브와 편지에 남긴 기록으로 정리했습니다.</p>
-<div class="kpi"><div>Chapter 1 항목<b>${c1.length}개</b>지금 작업, Tutorial, Test, Demo</div><div>완료<b>${N(i=>i.p>=100)}개</b>물이 끝까지 찬 항목</div><div>손댄 항목<b>${N(i=>i.p>0&&i.p<100)}개</b>물이 일부 찬 항목</div><div>다음 날짜<b>${esc(S.gates[0][0])}</b>${esc(S.gates[0][1])}</div></div></section>
+<div class="kpi"><div>Chapter 1 항목<b>${c1.length}개</b>지금 작업부터 출시판까지</div><div>완료<b>${N(i=>i.p>=100)}개</b>물이 끝까지 찬 항목</div><div>손댄 항목<b>${N(i=>i.p>0&&i.p<100)}개</b>물이 일부 찬 항목</div><div>다음 날짜<b>${esc(S.gates[0][0])}</b>${esc(S.gates[0][1])}</div></div></section>
 <h3 class="t">세 PC가 지금 하는 일</h3><div class="pcs">${S.pcs.map(p=>`<section class="pc"><header><h4>${p.w} PC</h4><span>${esc(p.role)}</span></header><div class="in"><p><b>${esc(p.now)}</b></p><ul>${p.next.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class="b">${esc(p.block)}</p><small>깃허브에 올린 횟수: 최근 7일 ${D.git.n[p.w][0]}번, 최근 하루 ${D.git.n[p.w][1]}번<br>${esc(p.at)}</small></div></section>`).join('')}</div>
 <h3 class="t">최근에 바뀐 것</h3><div class="tw"><ul class="log">${(D.log||[]).slice(0,40).map(l=>`<li><time>${esc(l.at)}</time>${esc(l.t)}</li>`).join('')||'<li>아직 없음</li>'}</ul></div>
-<h3 class="t">Chapter별 일의 수</h3>${tb(['갈래','모두','됨','진행 중','예정','답 기다림','미룸'],D.chapters.map(c=>{const i=c.cols.flatMap(k=>k.items);return[c.t,i.length,...['됨','진행','예정','답기다림','미룸'].map(k=>i.filter(x=>x.s===k).length)]}))}
+<h3 class="t">Chapter별 일의 수</h3>${tb(['갈래','모두','됨','진행 중','예정','답 기다림','보류'],D.chapters.map(c=>{const i=c.cols.flatMap(k=>k.items);return[c.t,i.length,...['됨','진행','예정','답기다림','미룸'].map(k=>i.filter(x=>x.s===k).length)]}))}
 <h3 class="t">다가오는 날짜</h3>${tb(['날','되어야 하는 것'],S.gates)}
 <h3 class="t">사람의 답을 기다리는 물음</h3>${tb(['누구','물음'],S.asks)}
 <h3 class="t">읽을 때 알아 둘 것</h3><ul class="notes">${S.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
